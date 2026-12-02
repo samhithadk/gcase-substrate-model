@@ -1,0 +1,148 @@
+self-test: 21 checks passed (19 assertions, 2 expected errors)
+
+== Ambroxol module against the AiM-PD day-186 readouts [3] ==
+  CSF ambroxol              0.4126 uM   (input: measured 156 ng/mL)
+  CSF GCase protein         +35.2%     (calibrated to the observed +35.2%)
+  CSF GCase activity        observed -19.1%
+    recombinant Ki 5.2 uM:  rho = 0.9265, predicted +25.3%
+    in-CSF Ki 0.690 uM:     rho = 0.6260, predicted -15.4%
+    rho needed to match:    0.5984
+  kappa = 13.17; drug level at the enzyme = 5.43 uM = 1.43 x serum (3.79 uM)
+
+== Sensitivity to assumed quantities ==
+  Steady-state % reduction when e rises by the trial protein gain, by untreated level E0
+      E0  illustrative GlcCer   GlcSph   micromolar GlcCer   GlcSph
+     0.3                  nan      nan                15.4     33.8
+     0.5                 50.2     89.5                19.1     37.9
+     0.7                 45.4     66.7                21.0     40.0
+     0.9                 40.3     59.1                22.1     41.2
+  e(t) for an untreated level of 0.5, by assumed k_pk
+    k_pk = 0.2/day: e(30) = 0.6752, e(186) = 0.6760
+    k_pk = 1.0/day: e(30) = 0.6760, e(186) = 0.6760
+    k_pk = 5.0/day: e(30) = 0.6760, e(186) = 0.6760
+
+== Why a paired untreated arm is needed (illustrative set, stub ramp, day 168) ==
+  start at steady state          GlcCer reduction vs untreated 46.0%, vs own baseline 45.3%
+  start 50% above steady state   GlcCer reduction vs untreated 46.0%, vs own baseline 63.5%
+
+== Substrate response to the trial dose, e relative to reference ==
+
+  Illustrative set (slow turnover)
+    untreated steady state: GlcCer 4, GlcSph 2;  relaxation time GlcCer 11.1 d, GlcSph 50 d
+     day   e(t)   GlcCer % reduction vs untreated   GlcSph % reduction vs untreated
+      30  0.676                     49.2 +/-  1.6                         87.3 +/-  1.9
+      90  0.676                     51.2 +/-  1.4                         89.5 +/-  1.2
+     186  0.676                     49.8 +/-  1.9                         90.1 +/-  2.0
+
+  Micromolar set adapted from [1],[4] (fast turnover)
+    untreated steady state: GlcCer 19.12, GlcSph 0.1132;  relaxation time GlcCer 0.0175 d, GlcSph 0.00594 d
+     day   e(t)   GlcCer % reduction vs untreated   GlcSph % reduction vs untreated
+      30  0.676                     19.1 +/-  0.0                         37.9 +/-  0.1
+      90  0.676                     19.1 +/-  0.0                         37.9 +/-  0.0
+     186  0.676                     19.1 +/-  0.0                         37.9 +/-  0.0
+
+== Identifiability ladder (synthetic data, truth known) ==
+
+--- ILLUSTRATIVE SLOW SET ---
+
+A. Bench ideal: direct, absolute, e known, 3 step experiments, 5% noise; k_G and k_L fixed
+  60 data points, 6 free parameters, 6 recovered to within 30%: q_G, V_G, K_G, k_AC, V_L, K_L
+  param       true  fit/true  approx CV
+  q_G            1      0.97         3%
+  V_G            2      0.93         6%
+  K_G            1      0.93         6%
+  k_AC        0.05      1.00         5%
+  V_L          0.5      1.03         5%
+  K_L          0.5      1.04         4%
+
+B. Same as A with k_G and k_L free
+  60 data points, 8 free parameters, 6 recovered to within 30%: q_G, V_G, K_G, k_AC, V_L, K_L
+  param       true  fit/true  approx CV
+  q_G            1      0.91         7%
+  V_G            2      0.91         7%
+  K_G            1      0.97         9%
+  k_AC        0.05      1.06         8%
+  V_L          0.5      1.06        10%
+  K_L          0.5      1.01        11%
+  k_G         0.02      0.47       121%
+  k_L         0.02      1.26        43%
+
+C. One treated patient: CSF GlcCer, GlcSph, GCase protein at 4 visits, unknown CSF scale factors, ambroxol effect free, 20% noise
+  12 data points, 12 free parameters, 1 recovered to within 30%: s_P
+  param       true  fit/true  approx CV
+  q_G            1      2.44       234%
+  V_G            1      1.48       237%
+  K_G            1      0.18      >300%
+  k_AC        0.05      0.36       123%
+  V_L         0.25      5.36       254%
+  K_L          0.5      0.17      >300%
+  k_G         0.02      0.21      >300%
+  k_L         0.02      0.02      >300%
+  kappa      13.17      0.98       128%
+  s_G         0.01      0.08       239%
+  s_L         0.01      7.85      >300%
+  s_P            1      1.07        19%
+
+D. Same data as C with K_G, K_L, k_AC, k_G, k_L fixed at their true values
+  12 data points, 7 free parameters, 1 recovered to within 30%: s_P
+  param       true  fit/true  approx CV
+  q_G            1      2.49       287%
+  V_G            1      3.30      >300%
+  V_L         0.25      0.27        95%
+  kappa      13.17      0.92       107%
+  s_G         0.01      1.49       106%
+  s_L         0.01      0.30       109%
+  s_P            1      1.08        17%
+
+--- MICROMOLAR SET ---
+
+A. Bench ideal: direct, absolute, e known, 3 step experiments, 5% noise; k_G and k_L fixed
+  60 data points, 6 free parameters, 1 recovered to within 30%: k_AC
+  param       true  fit/true  approx CV
+  q_G         1200      0.94        31%
+  V_G         9600      0.55       170%
+  K_G          108      0.55       154%
+  k_AC           1      0.82        29%
+  V_L         9600     31.68      >300%
+  K_L           33     39.24      >300%
+
+B. Same as A with k_G and k_L free
+  60 data points, 8 free parameters, 0 recovered to within 30%: none
+  param       true  fit/true  approx CV
+  q_G         1200      2.03       268%
+  V_G         9600      1.20       286%
+  K_G          108      0.55       159%
+  k_AC           1      0.08       291%
+  V_L         9600      4.02      >300%
+  K_L           33     50.34      >300%
+  k_G           24      2.24       275%
+  k_L           24      0.10       292%
+
+C. One treated patient: CSF GlcCer, GlcSph, GCase protein at 4 visits, unknown CSF scale factors, ambroxol effect free, 20% noise
+  12 data points, 12 free parameters, 1 recovered to within 30%: s_P
+  param       true  fit/true  approx CV
+  q_G         1200      1.54       278%
+  V_G         4800      0.27       287%
+  K_G          108      0.35      >300%
+  k_AC           1      3.24      >300%
+  V_L         4800      0.79      >300%
+  K_L           33      0.11      >300%
+  k_G           24      0.18      >300%
+  k_L           24      0.03      >300%
+  kappa      13.17      0.91       111%
+  s_G         0.01      0.17      >300%
+  s_L         0.01      0.35      >300%
+  s_P            1      1.08        17%
+
+D. Same data as C with K_G, K_L, k_AC, k_G, k_L fixed at their true values
+  12 data points, 7 free parameters, 1 recovered to within 30%: s_P
+  param       true  fit/true  approx CV
+  q_G         1200     42.42       251%
+  V_G         4800      5.35       225%
+  V_L         4800     23.71      >300%
+  kappa      13.17      1.00       106%
+  s_G         0.01      0.02       271%
+  s_L         0.01      0.42      >300%
+  s_P            1      1.06        17%
+
+plot written to gcase_substrate_demo.png
